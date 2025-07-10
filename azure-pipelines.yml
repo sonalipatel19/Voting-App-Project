@@ -20,6 +20,22 @@ stages:
             inputs:
               versionSpec: '3.13'
 
+          - task: PythonScript@0
+            inputs:
+              scriptSource: 'inline'
+              script: |
+                python -m pip install --upgrade pip
+                pip install -r requirements.txt
+            displayName: 'Install dependencies'
+
+          - task: ArchiveFiles@2
+            displayName: 'Archive app for deployment'
+            inputs:
+              rootFolderOrFile: '$(System.DefaultWorkingDirectory)'
+              includeRootFolder: false
+              archiveType: 'zip'
+              archiveFile: '$(Build.ArtifactStagingDirectory)/votingapp.zip'
+              replaceExistingArchive: true
           - task: AzureRmWebAppDeployment@5
             inputs:
               ConnectionType: 'AzureRM'
@@ -29,6 +45,6 @@ stages:
               deployToSlotOrASE: true
               ResourceGroupName: 'demo'
               SlotName: 'production'
-              packageForLinux: '$(System.DefaultWorkingDirectory)/**/*.zip'
+              packageForLinux: '$(Build.ArtifactStagingDirectory)/votingapp.zip'
               RuntimeStack: 'PYTHON|3.13'
               DeploymentTypeLinux: 'oneDeploy'
