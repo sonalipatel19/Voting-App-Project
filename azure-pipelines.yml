@@ -18,5 +18,17 @@ stages:
         steps:
           - task: UsePythonVersion@0
             inputs:
-              versionSpec: '3.x'
+              versionSpec: '3.13'
 
+          - task: AzureRmWebAppDeployment@5
+            inputs:
+              ConnectionType: 'AzureRM'
+              azureSubscription: 'python'
+              appType: 'webAppLinux'
+              WebAppName: 'votingapp'
+              deployToSlotOrASE: true
+              ResourceGroupName: 'demo'
+              SlotName: 'production'
+              packageForLinux: '$(System.DefaultWorkingDirectory)/**/*.zip'
+              RuntimeStack: 'PYTHON|3.13'
+              DeploymentTypeLinux: 'oneDeploy'
