@@ -2,6 +2,7 @@ from flask import Flask, request, render_template
 import os
 import random
 import redis
+print("Redis module imported!")
 import socket
 import sys
 
