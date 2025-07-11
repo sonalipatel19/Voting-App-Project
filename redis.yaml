@@ -57,7 +57,7 @@ spec:
         "kubernetes.io/os": linux
       containers:
       - name: azure-vote-front
-        image: votingappdemo.azurecr.io/app-image:v1
+        image: voteappdemo.azurecr.io/voteapp-image:${Build.BuildId}
         ports:
         - containerPort: 80
         resources:
