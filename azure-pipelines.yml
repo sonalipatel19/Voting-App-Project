@@ -25,25 +25,24 @@ stages:
               pip install -r requirements.txt
             displayName: 'Install dependencies'
 
-          - task: ArchiveFiles@2
-            displayName: 'Archive app for deployment'
+          - task: Docker@2
+            displayName: 'Build and Push Docker image to ACR'
             inputs:
-              rootFolderOrFile: '$(System.DefaultWorkingDirectory)'
-              includeRootFolder: false
-              archiveType: 'zip'
-              archiveFile: '$(Build.ArtifactStagingDirectory)/votingapp.zip'
-              replaceExistingArchive: true
+              containerRegistry: 'docker'
+              repository: 'voteapp-image'
+              command: 'buildAndPush'
+              Dockerfile: 'azure-vote/azure-vote/Dockerfile'
+
           - task: AzureRmWebAppDeployment@5
             inputs:
               ConnectionType: 'AzureRM'
               azureSubscription: 'python'
               appType: 'webAppLinux'
               WebAppName: 'votingapp'
-              deployToSlotOrASE: true
-              ResourceGroupName: 'demo'
-              SlotName: 'production'
-              packageForLinux: '$(Build.ArtifactStagingDirectory)/votingapp.zip'
+              packageForLinux: '$(System.DefaultWorkingDirectory)/votingapp.zip'
               RuntimeStack: 'PYTHON|3.11'
               DeploymentTypeLinux: 'oneDeploy'
+
+
 
 
