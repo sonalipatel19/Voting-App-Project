@@ -43,14 +43,16 @@ stages:
               appName: 'votingapp'                        # Name of your App Service
               resourceGroupName: 'demo'        # Resource group where App Service is deployed
               containers: 'voteapp-image'
-
-          - task: KubernetesManifest@1
+              
+          - task: Kubernetes@1
             inputs:
-              action: 'deploy'
-              connectionType: 'azureResourceManager'
-              azureSubscriptionConnection: 'python'
+              connectionType: 'Azure Resource Manager'
+              azureSubscriptionEndpoint: 'Azure subscription 1(1385ca62-7cc4-4229-b0dc-3eec83590cd8)'
               azureResourceGroup: 'AKS-RG'
               kubernetesCluster: 'DEMOAKS'
-              manifests: 'manifests/deployment.yaml'
+              command: 'apply'
+              useClusterAdmin: true
+              useConfigurationFile: true
+              configuration: 'deployment.yaml'
 
 
