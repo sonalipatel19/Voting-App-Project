@@ -36,15 +36,13 @@ stages:
               tags: |
                   $(Build.BuildId)
 
-          - task: AzureRmWebAppDeployment@5
+          - task: AzureWebAppContainer@1
+            displayName: 'Deploy Docker Image to Azure App Service'
             inputs:
-              ConnectionType: 'AzureRM'
               azureSubscription: 'python'
-              appType: 'webAppLinux'
-              WebAppName: 'votingapp'
-              packageForLinux: '$(System.DefaultWorkingDirectory)/votingapp.zip'
-              RuntimeStack: 'PYTHON|3.11'
-              DeploymentTypeLinux: 'oneDeploy'
+              appName: 'votingapp'                        # Name of your App Service
+              resourceGroupName: 'demo'        # Resource group where App Service is deployed
+              containers: 'voteapp-image'
 
 
 
