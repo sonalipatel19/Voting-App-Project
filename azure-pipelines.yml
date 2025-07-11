@@ -32,6 +32,9 @@ stages:
               repository: 'voteapp-image'
               command: 'buildAndPush'
               Dockerfile: 'azure-vote/azure-vote/Dockerfile'
+              buildContext: '.'
+              tags: |
+                  $(Build.BuildId)
 
           - task: AzureRmWebAppDeployment@5
             inputs:
