@@ -65,8 +65,20 @@ stages:
               useClusterAdmin: true
               useConfigurationFile: true
               configuration: |
-                redis-rendered.yaml
                 deployment-rendered.yaml
+
+          - task: Kubernetes@1
+            inputs:
+              connectionType: 'Azure Resource Manager'
+              azureSubscriptionEndpoint: 'Azure subscription 1(1385ca62-7cc4-4229-b0dc-3eec83590cd8)'
+              azureResourceGroup: 'AKS-RG'
+              kubernetesCluster: 'DEMOAKS'
+              command: 'apply'
+              useClusterAdmin: true
+              useConfigurationFile: true
+              configuration: |
+                redis-rendered.yaml
+                
                 
 
 
