@@ -56,8 +56,9 @@ stages:
               useClusterAdmin: true
               useConfigurationFile: true
               configuration: |
-                deployment-rendered.yaml
                 redis.yaml
+                deployment-rendered.yaml
+                
 
 
           
