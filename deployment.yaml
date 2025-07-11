@@ -13,8 +13,8 @@ spec:
         app: vote-app
     spec:
       containers:
-      - name: vote-app-image
-        image: votingappdemo.azurecr.io/app-image:v1
+      - name: voting-app
+        image: voteappdemo.azurecr.io/voteapp-image:v1
         ports:
         - containerPort: 80
         env:
