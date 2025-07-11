@@ -43,7 +43,7 @@ stages:
               script: |
                 echo "Substituting image tag into manifest..."
                 sed "s|\\$(Build\.BuildId)|$BUILD_ID|g" deployment.yaml > deployment-rendered.yaml
-              env:
+            env:
                 BUILD_ID: $(Build.BuildId)
                    
           - task: Kubernetes@1
