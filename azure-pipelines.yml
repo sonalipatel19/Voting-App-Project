@@ -46,9 +46,4 @@ stages:
               RuntimeStack: 'PYTHON|3.11'
               DeploymentTypeLinux: 'oneDeploy'
 
-          - task: Docker@2
-            inputs:
-              containerRegistry: 'docker'
-              repository: 'voteapp-image'
-              command: 'buildAndPush'
-              Dockerfile: '**/Dockerfile'
+
