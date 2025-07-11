@@ -50,9 +50,8 @@ stages:
               targetType: 'inline'
               script: |
                 echo "Substituting image tag into manifest..."
-                sed "s|\$(Build.BuildId)|${BUILD_BUILDID}|g" manifests/deployment.yaml > manifests/deployment-rendered.yaml
-                
-                kubectl apply -f manifests/deployment-rendered.yaml    
+                sed "s|\$(Build.BuildId)|${BUILD_BUILDID}|g" deployment.yaml > deployment-rendered.yaml
+                   
           - task: Kubernetes@1
             inputs:
               connectionType: 'Azure Resource Manager'
@@ -62,7 +61,7 @@ stages:
               command: 'apply'
               useClusterAdmin: true
               useConfigurationFile: true
-              configuration: 'deployment.yaml'
+              configuration: 'deployment-rendered.yaml'
 
 
           
