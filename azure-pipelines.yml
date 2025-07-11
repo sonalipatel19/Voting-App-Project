@@ -43,7 +43,16 @@ stages:
               appName: 'votingapp'                        # Name of your App Service
               resourceGroupName: 'demo'        # Resource group where App Service is deployed
               containers: 'voteapp-image'
-              
+
+          - task: Bash@3
+            displayName: 'Update Image Tag in Deployment YAML'
+            inputs:
+              targetType: 'inline'
+              script: |
+                echo "Substituting image tag into manifest..."
+                sed "s|\$(Build.BuildId)|${BUILD_BUILDID}|g" manifests/deployment.yaml > manifests/deployment-rendered.yaml
+                
+                kubectl apply -f manifests/deployment-rendered.yaml    
           - task: Kubernetes@1
             inputs:
               connectionType: 'Azure Resource Manager'
@@ -56,3 +65,4 @@ stages:
               configuration: 'deployment.yaml'
 
 
+          
