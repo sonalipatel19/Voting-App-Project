@@ -45,6 +45,15 @@ stages:
                 sed "s|\\\$(Build\.BuildId)|$BUILD_ID|g" deployment.yaml > deployment-rendered.yaml
             env: 
                 BUILD_ID: $(Build.BuildId)
+
+          - task: Bash@3
+            displayName: 'Replace Build ID in redis.yaml'
+            inputs:
+              targetType: 'inline'
+              script: |
+                sed "s|__BUILD_ID__|${BUILD_ID}|g" redis.yaml > redis-rendered.yaml
+            env:
+              BUILD_ID: $(Build.BuildId)
                    
           - task: Kubernetes@1
             inputs:
@@ -56,7 +65,7 @@ stages:
               useClusterAdmin: true
               useConfigurationFile: true
               configuration: |
-                redis.yaml
+                redis-rendered.yaml
                 deployment-rendered.yaml
                 
 
