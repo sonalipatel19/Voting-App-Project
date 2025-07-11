@@ -40,12 +40,11 @@ stages:
             displayName: 'Update Image Tag in Deployment YAML'
             inputs:
               targetType: 'inline'
-            env: 
-              BUILD_ID: $(Build.BuildId)
               script: |
                 echo "Substituting image tag into manifest..."
-                sed "s|\\$(Build\.BuildId)|$BUILD_ID|g" deployment.yaml > deployment-rendered.yaml
-            
+                sed "s|\\\$(Build\.BuildId)|$BUILD_ID|g" deployment.yaml > deployment-rendered.yaml
+            env: 
+                BUILD_ID: $(Build.BuildId)
                    
           - task: Kubernetes@1
             inputs:
