@@ -43,5 +43,5 @@ stages:
               ResourceGroupName: 'demo'
               SlotName: 'production'
               packageForLinux: '$(Build.ArtifactStagingDirectory)/votingapp.zip'
-              RuntimeStack: 'PYTHON|3.13'
+              RuntimeStack: 'PYTHON|3.11'
               DeploymentTypeLinux: 'oneDeploy'
