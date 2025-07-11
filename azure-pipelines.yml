@@ -51,5 +51,6 @@ stages:
               azureSubscriptionConnection: 'python'
               azureResourceGroup: 'AKS-RG'
               kubernetesCluster: 'DEMOAKS'
+              manifests: 'manifests/deployment.yaml'
 
 
