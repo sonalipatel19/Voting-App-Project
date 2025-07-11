@@ -51,7 +51,7 @@ stages:
             inputs:
               targetType: 'inline'
               script: |
-                sed "s|__BUILD_ID__|${BUILD_ID}|g" redis.yaml > redis-rendered.yaml
+                sed "s|\\\$(Build\.BuildId)|$BUILD_ID|g" redis.yaml > redis-rendered.yaml
             env:
               BUILD_ID: $(Build.BuildId)
                    
