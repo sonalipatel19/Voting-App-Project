@@ -36,21 +36,15 @@ stages:
               tags: |
                   $(Build.BuildId)
 
-          - task: AzureWebAppContainer@1
-            displayName: 'Deploy Docker Image to Azure App Service'
-            inputs:
-              azureSubscription: 'python'
-              appName: 'votingapp'                        # Name of your App Service
-              resourceGroupName: 'demo'        # Resource group where App Service is deployed
-              containers: 'voteapp-image'
-
           - task: Bash@3
             displayName: 'Update Image Tag in Deployment YAML'
             inputs:
               targetType: 'inline'
               script: |
                 echo "Substituting image tag into manifest..."
-                sed "s|\\$(Build\.BuildId)|${BUILD_BUILDID}|g" deployment.yaml > deployment-rendered.yaml
+                sed "s|\\$(Build\.BuildId)|$BUILD_ID|g" deployment.yaml > deployment-rendered.yaml
+                env:
+                  BUILD_ID: $(Build.BuildId)
                    
           - task: Kubernetes@1
             inputs:
