@@ -61,13 +61,11 @@ stages:
             env:
               BUILD_ID: $(Build.BuildId)
 
-          - publish: deployment-1.yaml
+          - publish: |
+             - deployment-1.yaml
+             - redis-1.yaml
             artifact: manifests
-            displayName: 'Publish deployment-1.yaml'
-
-          - publish: redis-1.yaml
-            artifact: manifests
-            displayName: 'Publish redis-1.yaml'
+            displayName: 'Publish deployment and redis manifests'
 
   - stage: 'CreateSecretsFromKeyVault'
     displayName: 'Create secrets from key vault'
