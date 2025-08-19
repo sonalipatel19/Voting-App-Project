@@ -61,6 +61,14 @@ stages:
             env:
               BUILD_ID: $(Build.BuildId)
 
+          - publish: deployment-1.yaml
+            artifact: manifests
+            displayName: 'Publish deployment-1.yaml'
+
+          - publish: redis-1.yaml
+            artifact: manifests
+            displayName: 'Publish redis-1.yaml'
+
   - stage: 'CreateSecretsFromKeyVault'
     displayName: 'Create secrets from key vault'
     jobs:
@@ -116,6 +124,10 @@ stages:
                 echo "Listing files in pipeline workspace:"
                   ls -R $(Pipeline.Workspace)
 
+        - download: current
+          artifact: manifests
+          displayName: 'Download deployment-1.yaml and redis-1.yaml'
+
 
         - task: Kubernetes@1
           inputs:
@@ -137,7 +149,7 @@ stages:
             command: 'apply'
             useClusterAdmin: true
             useConfigurationFile: true
-            configuration: 'deployment-1.yaml'
+            configuration: '$(Pipeline.Workspace)/manifests/deployment-1.yaml'
 
         - task: Kubernetes@1
           inputs:
@@ -148,5 +160,5 @@ stages:
             command: 'apply'
             useClusterAdmin: true
             useConfigurationFile: true
-            configuration: 'redis-1.yaml'
+            configuration: '$(Pipeline.Workspace)/manifests/redis-1.yaml'
 
