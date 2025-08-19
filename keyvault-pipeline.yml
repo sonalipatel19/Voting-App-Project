@@ -137,8 +137,7 @@ stages:
             command: 'apply'
             useClusterAdmin: true
             useConfigurationFile: true
-            configuration: |
-              deployment-1.yaml
+            configuration: 'deployment-1.yaml'
 
         - task: Kubernetes@1
           inputs:
@@ -149,6 +148,5 @@ stages:
             command: 'apply'
             useClusterAdmin: true
             useConfigurationFile: true
-            configuration: |
-              redis-1.yaml
+            configuration: 'redis-1.yaml'
 
