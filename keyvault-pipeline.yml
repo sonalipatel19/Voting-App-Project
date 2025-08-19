@@ -109,6 +109,11 @@ stages:
         - download: current
           artifact: 'secrets'
           displayName: 'Download redis-secret.yaml'
+          
+        - script: |
+                echo "Listing files in pipeline workspace:"
+                  ls -R $(Pipeline.Workspace)
+
 
         - task: Kubernetes@1
           inputs:
