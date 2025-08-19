@@ -50,3 +50,22 @@ stages:
               SecretsFilter: '*'
               RunAsPreJob: true
 
+          - task: Bash@3
+            displayName: 'Update Image Tag in Deployment YAML'
+            inputs:
+              targetType: 'inline'
+              script: |
+                echo "Substituting image tag into manifest..."
+                sed "s|\\\$(Build\.BuildId)|$BUILD_ID|g" deployment.yaml > deployment-1.yaml
+            env: 
+                BUILD_ID: $(Build.BuildId)
+
+          - task: Bash@3
+            displayName: 'Replace Build ID in redis.yaml'
+            inputs:
+              targetType: 'inline'
+              script: |
+                sed "s/__IMAGE_TAG__/${BUILD_ID}/g" redis.yaml > redis-1.yaml
+            env:
+              BUILD_ID: $(Build.BuildId)
+
