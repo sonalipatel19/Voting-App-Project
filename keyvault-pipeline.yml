@@ -41,14 +41,6 @@ stages:
               buildContext: '.'
               tags: |
                   $(Build.BuildId)
-    
-          - task: AzureKeyVault@2
-            displayName: 'Download secrets from key Vault'
-            inputs:
-              azureSubscription: 'python'
-              KeyVaultName: 'votingappsecret'
-              SecretsFilter: '*'
-              RunAsPreJob: true
 
           - task: Bash@3
             displayName: 'Update Image Tag in Deployment YAML'
@@ -68,4 +60,40 @@ stages:
                 sed "s/__IMAGE_TAG__/${BUILD_ID}/g" redis.yaml > redis-1.yaml
             env:
               BUILD_ID: $(Build.BuildId)
+
+  - stage: 'CreateSecretsFromKeyVault'
+    displayName: 'Create secrets from key vault'
+    jobs:
+      - job: 'CreateSecret'
+        displayName: 'Create Secrets'
+        steps:
+          - task: AzureKeyVault@2
+            displayName: 'Download secrets from key Vault'
+            inputs:
+              azureSubscription: 'python'
+              KeyVaultName: 'votingappsecret'
+              SecretsFilter: '*'
+              RunAsPreJob: true
+
+          - task: Bash@3
+            displayName: 'Create redis-secret.yaml from key vault'
+            env:
+              REDIS_PASSWORD: $(RedisPassword)
+            inputs:
+              targetType: inline
+              script: |
+                set -e
+                PW_B64=$(printf "%s" "$RedisPassword" | base64 | tr -d '\n')
+                cat > redis-secret.yaml <<EOF
+                apiVersion: v1
+                kind: Secret
+                metadata:
+                  name: redis-secret
+                type: Opaque
+                data:
+                  redis-password: $PW_B64
+                EOF
+
+
+          
 
