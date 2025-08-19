@@ -42,4 +42,10 @@ stages:
               tags: |
                   $(Build.BuildId)
     
-
+          - task: AzureKeyVault@2
+            displayName: 'Download secrets from key Vault'
+            inputs:
+              azureSubscription: 'python'
+              KeyVaultName: 'votingappsecret'
+              SecretsFilter: '*'
+              RunAsPreJob: true
