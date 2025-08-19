@@ -94,6 +94,10 @@ stages:
                   redis-password: $PW_B64
                 EOF
 
+          - publish: $(Build.ArtifactStagingDirectory)/redis-secret.yaml
+            artifact: 'secrets'
+            displayName: 'Publish redis-secret.yaml'
+
   - stage: 'DeployImageToAKS'
     dependsOn: 'CreateSecretsFromKeyVault'
     displayName: 'Deploy to AKS'
@@ -102,6 +106,10 @@ stages:
         displayName: 'Deploy Image To AKS'
         steps:
           
+        - download: current
+          artifact: 'secrets'
+          displayName: 'Download redis-secret.yaml'
+
         - task: Kubernetes@1
           inputs:
             connectionType: 'Azure Resource Manager'
@@ -112,8 +120,7 @@ stages:
             useClusterAdmin: true
             useConfigurationFile: true
             configuration: |
-              redis-secret.yaml
-
+              $(Pipeline.Workspace)/secrets/redis-secret.yaml
         - task: Kubernetes@1
           inputs:
             connectionType: 'Azure Resource Manager'
