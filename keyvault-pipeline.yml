@@ -25,3 +25,21 @@ stages:
               pip install -r requirements.txt
             displayName: 'Install dependencies'
 
+  - stage: 'DeployDockerImageToACR'
+    dependsOn: 'BuildPython'
+    displayName: 'Build and Push Docker Image to ACR'
+    jobs:
+      - job: 'BuildDockerImage'
+        displayName: 'Build Docker Image'
+        steps:
+          - task: Docker@2
+            inputs:
+              containerRegistry: 'container-registry'
+              repository: 'voting-app-images'
+              command: 'buildAndPush'
+              Dockerfile: 'azure-vote/azure-vote/Dockerfile'
+              buildContext: '.'
+              tags: |
+                  $(Build.BuildId)
+    
+
