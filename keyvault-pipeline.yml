@@ -49,3 +49,4 @@ stages:
               KeyVaultName: 'votingappsecret'
               SecretsFilter: '*'
               RunAsPreJob: true
+
