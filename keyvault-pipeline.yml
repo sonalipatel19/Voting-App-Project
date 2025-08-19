@@ -10,5 +10,18 @@ pool:
   vmImage: ubuntu-latest
 
 stages:
-  - 
+  - stage: 'BuildPython'
+    displayName: 'Build Python App'
+    jobs:
+      - job: 'BuildPython'
+        displayName: 'Build Python App'
+        steps:
+          - task: UsePythonVersion@0
+            inputs:
+              versionSpec: '3.11'
+
+          - script: |
+              python -m pip install --upgrade pip
+              pip install -r requirements.txt
+            displayName: 'Install dependencies'
 
