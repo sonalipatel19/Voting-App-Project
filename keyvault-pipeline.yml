@@ -61,9 +61,12 @@ stages:
             env:
               BUILD_ID: $(Build.BuildId)
 
-          - publish: |
-             - deployment-1.yaml
-             - redis-1.yaml
+          - script: |
+              mkdir -p $(Build.ArtifactStagingDirectory)/manifests
+              cp deployment-1.yaml redis-1.yaml $(Build.ArtifactStagingDirectory)/manifests/
+            displayName: 'Copy manifests to staging folder'
+
+          - publish: $(Build.ArtifactStagingDirectory)/manifests
             artifact: manifests
             displayName: 'Publish deployment and redis manifests'
 
