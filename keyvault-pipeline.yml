@@ -94,6 +94,47 @@ stages:
                   redis-password: $PW_B64
                 EOF
 
-
+  - stage: 'DeployImageToAKS'
+    dependsOn: 'CreateSecretsFromKeyVault'
+    displayName: 'Deploy to AKS'
+    jobs:
+      - job: 'DeployImageToAKS'
+        displayName: 'Deploy Image To AKS'
+        steps:
           
+        - task: Kubernetes@1
+          inputs:
+            connectionType: 'Azure Resource Manager'
+            azureSubscriptionEndpoint: 'Azure subscription 1(1385ca62-7cc4-4229-b0dc-3eec83590cd8)'
+            azureResourceGroup: 'AKS-RG'
+            kubernetesCluster: 'DEMOAKS'
+            command: 'apply'
+            useClusterAdmin: true
+            useConfigurationFile: true
+            configuration: |
+              redis-secret.yaml.yaml
+
+        - task: Kubernetes@1
+          inputs:
+            connectionType: 'Azure Resource Manager'
+            azureSubscriptionEndpoint: 'Azure subscription 1(1385ca62-7cc4-4229-b0dc-3eec83590cd8)'
+            azureResourceGroup: 'AKS-RG'
+            kubernetesCluster: 'DEMOAKS'
+            command: 'apply'
+            useClusterAdmin: true
+            useConfigurationFile: true
+            configuration: |
+              deployment-1.yaml
+
+        - task: Kubernetes@1
+          inputs:
+            connectionType: 'Azure Resource Manager'
+            azureSubscriptionEndpoint: 'Azure subscription 1(1385ca62-7cc4-4229-b0dc-3eec83590cd8)'
+            azureResourceGroup: 'AKS-RG'
+            kubernetesCluster: 'DEMOAKS'
+            command: 'apply'
+            useClusterAdmin: true
+            useConfigurationFile: true
+            configuration: |
+              redis-1.yaml
 
