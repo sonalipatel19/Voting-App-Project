@@ -18,8 +18,11 @@ spec:
       - name: azure-vote-back
         image: mcr.microsoft.com/oss/bitnami/redis:6.0.8
         env:
-        - name: ALLOW_EMPTY_PASSWORD
-          value: "yes"
+        - name: REDIS_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: redis-secret
+              key: redis-password
         ports:
         - containerPort: 6379
           name: redis
