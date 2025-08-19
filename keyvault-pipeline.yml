@@ -76,7 +76,7 @@ stages:
               RunAsPreJob: true
 
           - task: Bash@3
-            displayName: 'Create redis-secret.yaml from key vault'
+            displayName: 'Create redis-secret yaml from key vault'
             env:
               REDIS_PASSWORD: $(RedisPassword)
             inputs:
@@ -112,7 +112,7 @@ stages:
             useClusterAdmin: true
             useConfigurationFile: true
             configuration: |
-              redis-secret.yaml.yaml
+              redis-secret.yaml
 
         - task: Kubernetes@1
           inputs:
