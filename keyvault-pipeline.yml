@@ -86,12 +86,15 @@ stages:
 
           - task: Bash@3
             displayName: 'Create redis-secret yaml from key vault'
+            env:
+                REDIS_PASSWORD: $(RedisPassword)
             inputs:
               targetType: inline
               script: |
                 set -e
                 mkdir -p $(Build.ArtifactStagingDirectory)
                 PW_B64=$(printf "%s" "$REDIS_PASSWORD" | base64 | tr -d '\n')
+                echo "Redis password length: ${#REDIS_PASSWORD}"
                 cat > $(Build.ArtifactStagingDirectory)/redis-secret.yaml <<EOF
                 apiVersion: v1
                 kind: Secret
