@@ -14,17 +14,12 @@ spec:
     spec:
       containers:
       - name: voting-app
-        image: votingappreg.azurecr.io/voting-app-images:$(Build.BuildId)
+        image: voteappdemo.azurecr.io/voteapp-image:$(Build.BuildId)
         ports:
         - containerPort: 80
         env:
         - name: REDIS
-          value: azure-vote-back
-        - name: REDIS_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              name: redis-secret
-              key: redis-password
+          value: redis
 ---
 apiVersion: v1
 kind: Service
