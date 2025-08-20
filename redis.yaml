@@ -17,15 +17,15 @@ spec:
       containers:
       - name: azure-vote-back
         image: mcr.microsoft.com/oss/bitnami/redis:6.0.8
+        ports:
+        - containerPort: 6379
+          name: redis
         env:
         - name: REDIS_PASSWORD
           valueFrom:
             secretKeyRef:
               name: redis-secret
               key: redis-password
-        ports:
-        - containerPort: 6379
-          name: redis
 ---
 apiVersion: v1
 kind: Service
