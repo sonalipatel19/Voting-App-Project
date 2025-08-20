@@ -4,7 +4,7 @@
 # https://aka.ms/yaml
 
 trigger:
-- none
+- prod
 
 pool:
   vmImage: ubuntu-latest
@@ -25,17 +25,11 @@ stages:
               pip install -r requirements.txt
             displayName: 'Install dependencies'
 
-  - stage: 'DeployDockerImageToACR'
-    dependsOn: 'BuildPython'
-    displayName: 'Build and Push Docker Image to ACR'
-    jobs:
-      - job: 'BuildDockerImage'
-        displayName: 'Build Docker Image'
-        steps:
           - task: Docker@2
+            displayName: 'Build and Push Docker image to ACR'
             inputs:
-              containerRegistry: 'container-registry'
-              repository: 'voting-app-images'
+              containerRegistry: 'docker'
+              repository: 'voteapp-image'
               command: 'buildAndPush'
               Dockerfile: 'azure-vote/azure-vote/Dockerfile'
               buildContext: '.'
@@ -48,7 +42,7 @@ stages:
               targetType: 'inline'
               script: |
                 echo "Substituting image tag into manifest..."
-                sed "s|\\\$(Build\.BuildId)|$BUILD_ID|g" deployment.yaml > deployment-1.yaml
+                sed "s|\\\$(Build\.BuildId)|$BUILD_ID|g" deployment.yaml > deployment-rendered.yaml
             env: 
                 BUILD_ID: $(Build.BuildId)
 
@@ -57,110 +51,37 @@ stages:
             inputs:
               targetType: 'inline'
               script: |
-                sed "s/__IMAGE_TAG__/${BUILD_ID}/g" redis.yaml > redis-1.yaml
+                sed "s/__IMAGE_TAG__/${BUILD_ID}/g" redis.yaml > redis-rendered.yaml
             env:
               BUILD_ID: $(Build.BuildId)
-
-          - script: |
-              mkdir -p $(Build.ArtifactStagingDirectory)/manifests
-              cp deployment-1.yaml redis-1.yaml $(Build.ArtifactStagingDirectory)/manifests/
-            displayName: 'Copy manifests to staging folder'
-
-          - publish: $(Build.ArtifactStagingDirectory)/manifests
-            artifact: manifests
-            displayName: 'Publish deployment and redis manifests'
-
-  - stage: 'CreateSecretsFromKeyVault'
-    displayName: 'Create secrets from key vault'
-    jobs:
-      - job: 'CreateSecret'
-        displayName: 'Create Secrets'
-        steps:
-          - task: AzureKeyVault@2
-            displayName: 'Download secrets from key Vault'
+                   
+          - task: Kubernetes@1
+            displayName: 'Deploy deployment yaml file to AKS'
             inputs:
-              azureSubscription: 'python'
-              KeyVaultName: 'votingappsecret'
-              SecretsFilter: '*'
-              RunAsPreJob: true
+              connectionType: 'Azure Resource Manager'
+              azureSubscriptionEndpoint: 'Azure subscription 1(1385ca62-7cc4-4229-b0dc-3eec83590cd8)'
+              azureResourceGroup: 'AKS-RG'
+              kubernetesCluster: 'DEMOAKS'
+              command: 'apply'
+              useClusterAdmin: true
+              useConfigurationFile: true
+              configuration: |
+                deployment-rendered.yaml
 
-          - task: Bash@3
-            displayName: 'Create redis-secret yaml from key vault'
-            env:
-                REDIS_PASSWORD: $(RedisPassword)
+          - task: Kubernetes@1
+            displayName: 'Deploy Redis yaml file to AKS'
             inputs:
-              targetType: inline
-              script: |
-                set -e
-                mkdir -p $(Build.ArtifactStagingDirectory)
-                PW_B64=$(printf "%s" "$REDIS_PASSWORD" | base64 | tr -d '\n')
-                echo "Redis password length: ${#REDIS_PASSWORD}"
-                cat > $(Build.ArtifactStagingDirectory)/redis-secret.yaml <<EOF
-                apiVersion: v1
-                kind: Secret
-                metadata:
-                  name: redis-secret
-                type: Opaque
-                data:
-                  redis-password: $PW_B64
-                EOF
-                echo "redis-secret.yaml created at $(Build.ArtifactStagingDirectory)"
+              connectionType: 'Azure Resource Manager'
+              azureSubscriptionEndpoint: 'Azure subscription 1(1385ca62-7cc4-4229-b0dc-3eec83590cd8)'
+              azureResourceGroup: 'AKS-RG'
+              kubernetesCluster: 'DEMOAKS'
+              command: 'apply'
+              useClusterAdmin: true
+              useConfigurationFile: true
+              configuration: |
+                redis-rendered.yaml
+                
+                
 
-          - publish: $(Build.ArtifactStagingDirectory)/redis-secret.yaml
-            artifact: 'secrets'
-            displayName: 'Publish redis-secret.yaml'
 
-  - stage: 'DeployImageToAKS'
-    dependsOn: 'CreateSecretsFromKeyVault'
-    displayName: 'Deploy to AKS'
-    jobs:
-      - job: 'DeployImageToAKS'
-        displayName: 'Deploy Image To AKS'
-        steps:
           
-        - download: current
-          artifact: 'secrets'
-          displayName: 'Download redis-secret.yaml'
-          
-        - script: |
-                echo "Listing files in pipeline workspace:"
-                  ls -R $(Pipeline.Workspace)
-
-        - download: current
-          artifact: manifests
-          displayName: 'Download deployment-1.yaml and redis-1.yaml'
-
-
-        - task: Kubernetes@1
-          inputs:
-            connectionType: 'Azure Resource Manager'
-            azureSubscriptionEndpoint: 'Azure subscription 1(1385ca62-7cc4-4229-b0dc-3eec83590cd8)'
-            azureResourceGroup: 'AKS-RG'
-            kubernetesCluster: 'DEMOAKS'
-            command: 'apply'
-            useClusterAdmin: true
-            useConfigurationFile: true
-            configuration: |
-              $(Pipeline.Workspace)/secrets/redis-secret.yaml
-        - task: Kubernetes@1
-          inputs:
-            connectionType: 'Azure Resource Manager'
-            azureSubscriptionEndpoint: 'Azure subscription 1(1385ca62-7cc4-4229-b0dc-3eec83590cd8)'
-            azureResourceGroup: 'AKS-RG'
-            kubernetesCluster: 'DEMOAKS'
-            command: 'apply'
-            useClusterAdmin: true
-            useConfigurationFile: true
-            configuration: '$(Pipeline.Workspace)/manifests/deployment-1.yaml'
-
-        - task: Kubernetes@1
-          inputs:
-            connectionType: 'Azure Resource Manager'
-            azureSubscriptionEndpoint: 'Azure subscription 1(1385ca62-7cc4-4229-b0dc-3eec83590cd8)'
-            azureResourceGroup: 'AKS-RG'
-            kubernetesCluster: 'DEMOAKS'
-            command: 'apply'
-            useClusterAdmin: true
-            useConfigurationFile: true
-            configuration: '$(Pipeline.Workspace)/manifests/redis-1.yaml'
-
