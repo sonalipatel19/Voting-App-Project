@@ -20,6 +20,11 @@ spec:
         env:
         - name: REDIS
           value: redis
+        - name: REDIS_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: redis-secret
+              key: redis-password
 ---
 apiVersion: v1
 kind: Service
