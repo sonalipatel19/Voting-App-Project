@@ -17,15 +17,12 @@ spec:
       containers:
       - name: azure-vote-back
         image: mcr.microsoft.com/oss/bitnami/redis:6.0.8
+        env:
+        - name: ALLOW_EMPTY_PASSWORD
+          value: "yes"
         ports:
         - containerPort: 6379
           name: redis
-        env:
-        - name: REDIS_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              name: redis-secret
-              key: redis-password
 ---
 apiVersion: v1
 kind: Service
@@ -60,7 +57,7 @@ spec:
         "kubernetes.io/os": linux
       containers:
       - name: azure-vote-front
-        image: votingappreg.azurecr.io/voting-app-images:__IMAGE_TAG__
+        image: voteappdemo.azurecr.io/voteapp-image:__IMAGE_TAG__
         ports:
         - containerPort: 80
         resources:
@@ -71,11 +68,6 @@ spec:
         env:
         - name: REDIS
           value: "azure-vote-back"
-        - name: REDIS_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              name: redis-secret
-              key: redis-password
 ---
 apiVersion: v1
 kind: Service
