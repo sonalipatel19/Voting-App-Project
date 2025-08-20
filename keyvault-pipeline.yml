@@ -93,7 +93,7 @@ stages:
               script: |
                 set -e
                 mkdir -p $(Build.ArtifactStagingDirectory)
-                PW_B64=$(printf "%s" "$RedisPassword" | base64 | tr -d '\n')
+                PW_B64=$(printf "%s" "$REDIS_PASSWORD" | base64 | tr -d '\n')
                 cat > $(Build.ArtifactStagingDirectory)/redis-secret.yaml <<EOF
                 apiVersion: v1
                 kind: Secret
