@@ -19,7 +19,7 @@ spec:
         - containerPort: 80
         env:
         - name: REDIS
-          value: redis
+          value: azure-vote-back
         - name: REDIS_PASSWORD
           valueFrom:
             secretKeyRef:
