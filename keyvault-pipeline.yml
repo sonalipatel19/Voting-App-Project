@@ -86,8 +86,6 @@ stages:
 
           - task: Bash@3
             displayName: 'Create redis-secret yaml from key vault'
-            env:
-              REDIS_PASSWORD: $(RedisPassword)
             inputs:
               targetType: inline
               script: |
