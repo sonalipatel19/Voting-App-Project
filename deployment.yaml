@@ -12,6 +12,8 @@ spec:
       labels:
         app: vote-app
     spec:
+      imagePullSecrets:
+      - name: acr-auth
       containers:
       - name: voting-app
         image: votingappreg.azurecr.io/voting-app-images:$(Build.BuildId)
